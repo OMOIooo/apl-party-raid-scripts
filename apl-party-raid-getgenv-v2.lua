@@ -309,25 +309,26 @@ local function invSnapshot()
     if not ok or type(d) ~= "table" then
         return snap
     end
-    for _, cat in ipairs({ "items", "gear", "characters", "pets" }) do
-        local tbl = d[cat]
-        if cat == "gear" and type(tbl) == "table"
-            and type(tbl.characters) == "table" then
-            tbl = tbl.characters
-        end
-        if type(tbl) == "table" then
-            for id, v in pairs(tbl) do
+    for k, v in pairs(d) do
+        local key = tostring(k)
+        if type(v) == "number" and key ~= "gems" then
+            snap[key] = v
+        elseif type(v) == "table" then
+            local n = 0
+            for id, sub in pairs(v) do
+                n = n + 1
                 local name = tostring(
-                    type(v) == "table" and (v.name or v.id or id) or id)
+                    type(sub) == "table" and (sub.name or sub.id or id) or id)
                 local count = 1
-                if type(v) == "table" then
-                    count = tonumber(v.count or v.qty or v.amount) or 1
-                elseif type(v) == "number" then
-                    count = v
+                if type(sub) == "table" then
+                    count = tonumber(sub.count or sub.qty or sub.amount) or 1
+                elseif type(sub) == "number" then
+                    count = sub
                 end
-                local key = cat .. ":" .. name
-                snap[key] = (snap[key] or 0) + count
+                local subKey = key .. ":" .. name
+                snap[subKey] = (snap[subKey] or 0) + count
             end
+            snap[key .. "#size"] = n
         end
     end
     return snap
@@ -349,19 +350,6 @@ local function stayInParty(leaderId, partyId)
     inParty = true
     S.Status = "in party"
     unequip()
-    pcall(function()
-        local d = StateData()
-        local tables = {}
-        for k, v in pairs(d) do
-            if type(v) == "table" then
-                local n = 0
-                for _ in pairs(v) do n = n + 1 end
-                table.insert(tables, tostring(k) .. "(" .. n .. ")")
-            end
-        end
-        table.sort(tables)
-        Log("[inv] tables=" .. table.concat(tables, ","))
-    end)
 
     local t0 = os.time()
     local lastReward = t0
