@@ -72,6 +72,7 @@ local Defaults = {
 
     -- stayInParty
     RewardDelta = 300,          -- gems naik >= ini = reward
+    RewardTimeoutSeconds = 10,  -- tanpa reward 10 detik -> leave, join party lain
     StuckLeaveSeconds = 600,    -- tidak fighting + tanpa reward 10m -> leave
     WaitingMembersSeconds = 300,
     WaitingNoRewardSeconds = 300,
@@ -338,6 +339,12 @@ local function stayInParty(leaderId, partyId)
         local fighting = state == "fight" or state == "fighting"
             or state == "started" or state == "reward"
 
+        if now - lastReward >= Config.RewardTimeoutSeconds then
+            Log("[raid] no reward 10s leave")
+            pcall(function() return raid:InvokeServer("leave") end)
+            break
+        end
+
         if not fighting and now - lastReward >= Config.StuckLeaveSeconds then
             Log("[raid] stuck 10m leave")
             pcall(function() return raid:InvokeServer("leave") end)
@@ -353,8 +360,8 @@ local function stayInParty(leaderId, partyId)
             break
         end
 
-        local WaitFor = (os.time() - t0 < Config.StayFastSeconds)
-            and Config.StayFastWait or Config.StayWait
+        local WaitFor = math.min(2, (os.time() - t0 < Config.StayFastSeconds)
+            and Config.StayFastWait or Config.StayWait)
         if not WaitAlive(WaitFor) then
             break
         end
