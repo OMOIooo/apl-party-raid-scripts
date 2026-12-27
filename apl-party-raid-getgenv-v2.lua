@@ -349,6 +349,27 @@ local function stayInParty(leaderId, partyId)
     inParty = true
     S.Status = "in party"
     unequip()
+    pcall(function()
+        local d = StateData()
+        local keys, gearKeys = {}, {}
+        for k, v in pairs(d) do
+            table.insert(keys, tostring(k) .. ":" .. type(v))
+        end
+        if type(d.gear) == "table" then
+            for k, v in pairs(d.gear) do
+                local n = 0
+                if type(v) == "table" then
+                    for _ in pairs(v) do n = n + 1 end
+                end
+                table.insert(gearKeys, tostring(k) .. ":" .. type(v)
+                    .. "(" .. n .. ")")
+            end
+        end
+        table.sort(keys)
+        table.sort(gearKeys)
+        Log("[inv] keys=" .. table.concat(keys, ",")
+            .. " gear=" .. table.concat(gearKeys, ","))
+    end)
 
     local t0 = os.time()
     local lastReward = t0
