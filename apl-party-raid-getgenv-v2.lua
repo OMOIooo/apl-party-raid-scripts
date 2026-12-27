@@ -565,11 +565,15 @@ while Alive() do
 
     local hostParty = nil
     local openCount = 0
+    local openLeaders = {}
     for _, p in ipairs(parties) do
         openCount = openCount + 1
         if p.leaderId == HOST then
             hostParty = p
         end
+        table.insert(openLeaders, tostring(p.id) .. ":"
+            .. tostring(p.leaderId) .. "(" .. partyCount(p)
+            .. "/4," .. tostring(p.state or p.status or "?") .. ")")
     end
 
     if hostParty then
@@ -614,7 +618,8 @@ while Alive() do
                 end
             end
         end
-        Log("[raid] host party not found open=" .. openCount)
+        Log("[raid] host party not found open=" .. openCount
+            .. " parties=" .. table.concat(openLeaders, ","))
         if not WaitAlive(Config.NoPartyWait) then
             break
         end
