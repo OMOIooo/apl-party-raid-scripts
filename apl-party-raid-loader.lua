@@ -1,1 +1,1 @@
-loadstring(game:HttpGet("https://raw.githubusercontent.com/OMOIooo/apl-party-raid-scripts/main/apl-party-raid-getgenv-v2.lua", true))()
+local u={"https://raw.githubusercontent.com/OMOIooo/apl-party-raid-scripts/main/apl-party-raid-getgenv-v2.lua","https://rawcdn.githack.com/OMOIooo/apl-party-raid-scripts/main/apl-party-raid-getgenv-v2.lua"} for i=1,10 do local ok,s=pcall(function() return game:HttpGet(u[(i-1)%2+1],true) end) if ok and type(s)=="string" and #s>100 then loadstring(s)() break end task.wait(5) end
