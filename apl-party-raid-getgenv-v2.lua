@@ -188,18 +188,44 @@ task.spawn(function()
                 end
             end
         end
-        local mods = {}
-        for _, v in ipairs(RS:GetDescendants()) do
-            if v:IsA("ModuleScript") then
-                local n = v.Name:lower()
-                if n:find("gear") or n:find("equip") or n:find("item")
-                    or n:find("loot") or n:find("reward") then
-                    table.insert(mods, v:GetFullName())
+        local idx = require(RS.Shared.ItemIndex)
+        Log("[gear] ItemIndex type=" .. type(idx))
+        local function dump(label, v, depth)
+            if type(v) ~= "table" then
+                Log("[gear] " .. label .. "=" .. tostring(v):sub(1, 120))
+                return
+            end
+            local fields = {}
+            for k, sub in pairs(v) do
+                table.insert(fields, tostring(k) .. ":" .. type(sub)
+                    .. (type(sub) ~= "table"
+                        and ("=" .. tostring(sub):sub(1, 40)) or ""))
+            end
+            table.sort(fields)
+            Log("[gear] " .. label .. " {"
+                .. table.concat(fields, ","):sub(1, 700) .. "}")
+            if depth < 2 then
+                for k, sub in pairs(v) do
+                    if type(sub) == "table" then
+                        dump(label .. "." .. tostring(k), sub, depth + 1)
+                    end
                 end
             end
         end
-        table.sort(mods)
-        Log("[gear] modules=" .. table.concat(mods, ","):sub(1, 900))
+        if type(idx) == "table" then
+            dump("ItemIndex", idx, 1)
+            local function find(t, path, depth)
+                if depth > 4 or type(t) ~= "table" then return end
+                for k, v in pairs(t) do
+                    if tostring(k) == "eq_ow_shawl" then
+                        dump("found " .. path .. ".eq_ow_shawl", v, 1)
+                    elseif type(v) == "table" then
+                        find(v, path .. "." .. tostring(k), depth + 1)
+                    end
+                end
+            end
+            find(idx, "ItemIndex", 1)
+        end
     end)
 end)
 
