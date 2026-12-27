@@ -162,6 +162,47 @@ pcall(function()
     Log("[remotes] " .. table.concat(names, ","))
 end)
 
+-- Debug nama gear: contoh isi gearIndex + modul data gear/item di client.
+task.spawn(function()
+    task.wait(5)
+    pcall(function()
+        local d = require(RS.Client.State).Data()
+        if type(d.gearIndex) == "table" then
+            local shown = 0
+            for id, v in pairs(d.gearIndex) do
+                if shown < 3 then
+                    shown = shown + 1
+                    if type(v) == "table" then
+                        local fields = {}
+                        for k, sub in pairs(v) do
+                            table.insert(fields, tostring(k) .. "="
+                                .. tostring(sub):sub(1, 40))
+                        end
+                        table.sort(fields)
+                        Log("[gear] " .. tostring(id) .. " {"
+                            .. table.concat(fields, ",") .. "}")
+                    else
+                        Log("[gear] " .. tostring(id) .. "="
+                            .. tostring(v):sub(1, 80))
+                    end
+                end
+            end
+        end
+        local mods = {}
+        for _, v in ipairs(RS:GetDescendants()) do
+            if v:IsA("ModuleScript") then
+                local n = v.Name:lower()
+                if n:find("gear") or n:find("equip") or n:find("item")
+                    or n:find("loot") or n:find("reward") then
+                    table.insert(mods, v:GetFullName())
+                end
+            end
+        end
+        table.sort(mods)
+        Log("[gear] modules=" .. table.concat(mods, ","):sub(1, 900))
+    end)
+end)
+
 local savedTeam = nil
 local inParty = false
 
