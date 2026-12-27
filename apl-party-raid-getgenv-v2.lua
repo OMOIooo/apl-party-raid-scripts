@@ -144,6 +144,23 @@ local roll = Rem:WaitForChild("Roll")
 local savedTeam = nil
 local inParty = false
 
+-- Nama leader untuk log: host dikenal, sisanya dari player di server ini.
+local function leaderLabel(p)
+    local id = p and p.leaderId
+    local name = p and (p.leaderName or p.leader or p.name)
+    if id == HOST then
+        name = "hoozenprem"
+    elseif type(name) ~= "string" or name == "" then
+        local plr = nil
+        pcall(function() plr = Players:GetPlayerByUserId(tonumber(id)) end)
+        name = plr and plr.Name or nil
+    end
+    if name then
+        return name .. "(" .. tostring(id) .. ")"
+    end
+    return tostring(id)
+end
+
 local function ser(r)
     if type(r) ~= "table" then
         return tostring(r)
@@ -572,7 +589,7 @@ while Alive() do
             hostParty = p
         end
         table.insert(openLeaders, tostring(p.id) .. ":"
-            .. tostring(p.leaderId) .. "(" .. partyCount(p)
+            .. leaderLabel(p) .. "(" .. partyCount(p)
             .. "/4," .. tostring(p.state or p.status or "?") .. ")")
     end
 
@@ -585,7 +602,7 @@ while Alive() do
             end)
             Log("[raid] join party=" .. tostring(hostParty.id)
                 .. " members=" .. cnt .. "/4 leader="
-                .. tostring(hostParty.leaderId) .. " "
+                .. leaderLabel(hostParty) .. " "
                 .. (ok2 and ser(r2) or tostring(r2)))
 
             if ok2 and type(r2) == "table" and r2.ok then
