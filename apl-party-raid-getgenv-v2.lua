@@ -302,6 +302,49 @@ end)
 -- ============================================================
 -- STAY IN PARTY
 -- ============================================================
+-- Snapshot inventory untuk log reward raid: item apa yang bertambah.
+local function invSnapshot()
+    local snap = {}
+    local ok, d = pcall(StateData)
+    if not ok or type(d) ~= "table" then
+        return snap
+    end
+    for _, cat in ipairs({ "items", "gear", "characters", "pets" }) do
+        local tbl = d[cat]
+        if cat == "gear" and type(tbl) == "table"
+            and type(tbl.characters) == "table" then
+            tbl = tbl.characters
+        end
+        if type(tbl) == "table" then
+            for id, v in pairs(tbl) do
+                local name = tostring(
+                    type(v) == "table" and (v.name or v.id or id) or id)
+                local count = 1
+                if type(v) == "table" then
+                    count = tonumber(v.count or v.qty or v.amount) or 1
+                elseif type(v) == "number" then
+                    count = v
+                end
+                local key = cat .. ":" .. name
+                snap[key] = (snap[key] or 0) + count
+            end
+        end
+    end
+    return snap
+end
+
+local function invDiff(before, after)
+    local gained = {}
+    for key, count in pairs(after) do
+        local delta = count - (before[key] or 0)
+        if delta > 0 then
+            table.insert(gained, key .. " x" .. delta)
+        end
+    end
+    table.sort(gained)
+    return gained
+end
+
 local function stayInParty(leaderId, partyId)
     inParty = true
     S.Status = "in party"
@@ -310,6 +353,7 @@ local function stayInParty(leaderId, partyId)
     local t0 = os.time()
     local lastReward = t0
     local lastGems = 0
+    local lastInv = invSnapshot()
 
     while Alive() do
         unequip()
@@ -319,7 +363,15 @@ local function stayInParty(leaderId, partyId)
         if gok and type(g) == "number" then
             if lastGems > 0 and g - lastGems >= Config.RewardDelta then
                 lastReward = os.time()
-                Log("[raid] reward gems=" .. g)
+                local nowInv = invSnapshot()
+                local gained = invDiff(lastInv, nowInv)
+                lastInv = nowInv
+                Log("[raid] reward gems=" .. g
+                    .. " (+" .. (g - lastGems) .. ")"
+                    .. (#gained > 0
+                        and (" items=" .. table.concat(gained, ",")
+                            :gsub("Secret", "secret"))
+                        or " items=-"))
             end
             lastGems = g
         end
