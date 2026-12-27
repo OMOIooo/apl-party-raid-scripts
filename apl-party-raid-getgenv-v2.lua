@@ -30,6 +30,16 @@ S.Status = "starting"
 S.Stats = S.Stats or { summons = 0, trades = 0, joins = 0 }
 local stats = S.Stats
 
+-- Auto-execute: antrikan loader supaya script jalan lagi sendiri
+-- sesudah teleport/rejoin, sebelum game selesai load.
+pcall(function()
+    local q = queue_on_teleport or queueonteleport
+        or (syn and syn.queue_on_teleport)
+    if q then
+        q('loadstring(game:HttpGet("https://raw.githubusercontent.com/OMOIooo/apl-party-raid-scripts/main/apl-party-raid-getgenv-v2.lua", true))()')
+    end
+end)
+
 local function Alive()
     return S.Enabled and Generation == S.Generation
 end
