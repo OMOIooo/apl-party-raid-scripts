@@ -580,18 +580,30 @@ while Alive() do
         parties = res.parties
     end
 
+    -- Join party open mana pun; party hoozenprem diprioritaskan kalau ada.
     local hostParty = nil
+    local anyParty = nil
     local openCount = 0
     local openLeaders = {}
     for _, p in ipairs(parties) do
         openCount = openCount + 1
-        if p.leaderId == HOST then
+        local members = partyCount(p)
+        local state = tostring(p.state or p.status or "")
+        local joinable = members < 4
+            and state ~= "fight" and state ~= "fighting"
+            and state ~= "started" and state ~= "reward"
+            and state ~= "full" and state ~= "closed"
+        if p.leaderId == HOST and joinable then
             hostParty = p
+        elseif joinable and (not anyParty
+            or members > partyCount(anyParty)) then
+            anyParty = p
         end
         table.insert(openLeaders, tostring(p.id) .. ":"
-            .. leaderLabel(p) .. "(" .. partyCount(p)
+            .. leaderLabel(p) .. "(" .. members
             .. "/4," .. tostring(p.state or p.status or "?") .. ")")
     end
+    hostParty = hostParty or anyParty
 
     if hostParty then
         zeroSince = nil
@@ -607,7 +619,7 @@ while Alive() do
 
             if ok2 and type(r2) == "table" and r2.ok then
                 stats.joins = stats.joins + 1
-                stayInParty(HOST, hostParty.id)
+                stayInParty(hostParty.leaderId, hostParty.id)
             else
                 if not WaitAlive(Config.JoinFailWait) then
                     break
@@ -635,7 +647,7 @@ while Alive() do
                 end
             end
         end
-        Log("[raid] host party not found open=" .. openCount
+        Log("[raid] no joinable party open=" .. openCount
             .. " parties=" .. table.concat(openLeaders, ","))
         if not WaitAlive(Config.NoPartyWait) then
             break
