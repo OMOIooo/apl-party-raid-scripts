@@ -153,6 +153,15 @@ local trade = Rem:WaitForChild("Trade")
 local tradeEv = Rem:WaitForChild("TradeEv")
 local roll = Rem:WaitForChild("Roll")
 
+pcall(function()
+    local names = {}
+    for _, v in ipairs(Rem:GetChildren()) do
+        table.insert(names, v.Name .. ":" .. v.ClassName)
+    end
+    table.sort(names)
+    Log("[remotes] " .. table.concat(names, ","))
+end)
+
 local savedTeam = nil
 local inParty = false
 
