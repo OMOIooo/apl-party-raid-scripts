@@ -213,9 +213,10 @@ task.spawn(function()
             end
         end
         if type(idx) == "table" then
-            dump("ItemIndex", idx, 1)
+            dump("Rewards.gear", idx.Rewards and idx.Rewards.gear, 1)
+            dump("KeysOf.gear", idx.KeysOf and idx.KeysOf.gear, 1)
             local function find(t, path, depth)
-                if depth > 4 or type(t) ~= "table" then return end
+                if depth > 5 or type(t) ~= "table" then return end
                 for k, v in pairs(t) do
                     if tostring(k) == "eq_ow_shawl" then
                         dump("found " .. path .. ".eq_ow_shawl", v, 1)
@@ -224,7 +225,9 @@ task.spawn(function()
                     end
                 end
             end
-            find(idx, "ItemIndex", 1)
+            find(idx.Rewards, "Rewards", 1)
+            find(idx.KeysOf, "KeysOf", 1)
+            find(idx.SlotById, "SlotById", 1)
         end
     end)
 end)
