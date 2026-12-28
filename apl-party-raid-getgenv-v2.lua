@@ -212,23 +212,20 @@ task.spawn(function()
                 end
             end
         end
-        if type(idx) == "table" then
-            dump("Rewards.gear", idx.Rewards and idx.Rewards.gear, 1)
-            dump("KeysOf.gear", idx.KeysOf and idx.KeysOf.gear, 1)
-            local function find(t, path, depth)
-                if depth > 5 or type(t) ~= "table" then return end
-                for k, v in pairs(t) do
-                    if tostring(k) == "eq_ow_shawl" then
-                        dump("found " .. path .. ".eq_ow_shawl", v, 1)
-                    elseif type(v) == "table" then
-                        find(v, path .. "." .. tostring(k), depth + 1)
-                    end
+        local function find(t, path, depth)
+            if depth > 6 or type(t) ~= "table" then return end
+            for k, v in pairs(t) do
+                if tostring(k) == "eq_ow_shawl" then
+                    dump("found " .. path .. ".eq_ow_shawl", v, 1)
+                elseif type(v) == "table" then
+                    find(v, path .. "." .. tostring(k), depth + 1)
                 end
             end
-            find(idx.Rewards, "Rewards", 1)
-            find(idx.KeysOf, "KeysOf", 1)
-            find(idx.SlotById, "SlotById", 1)
         end
+        local equip = require(RS.Shared.Equip)
+        Log("[gear] Equip type=" .. type(equip))
+        dump("Equip", equip, 1)
+        find(equip, "Equip", 1)
     end)
 end)
 
